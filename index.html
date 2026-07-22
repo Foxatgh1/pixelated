@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixelated</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/gifenc@1.0.3/dist/gifenc.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+  <div id="app">
+
+    <header>
+      <img src="assets/pixelatedlogo.png" alt="Pixelated" id="header-logo" />
+      <span id="project-name-tag" style="display:none"></span>
+      <div id="header-actions">
+        <button id="undo-btn" disabled>↩ Undo</button>
+        <button id="redo-btn" disabled>↪ Redo</button>
+      </div>
+    </header>
+
+    <div id="main">
+
+      <!-- LEFT: Controls -->
+      <aside id="controls">
+
+        <section class="control-group">
+          <label class="section-label">New / Upload</label>
+          <button id="new-canvas-btn">New Blank Canvas</button>
+          <label class="file-drop" id="file-drop" for="file-input">
+            <span id="file-drop-text">Click or drag an image here</span>
+            <input type="file" id="file-input" accept="image/*" />
+          </label>
+          <button id="convert-btn" disabled>Convert</button>
+          <button id="add-frame-from-image-btn" disabled style="display:none">Add as Frame</button>
+          <button id="start-over-btn" style="display:none">Start Over</button>
+        </section>
+
+        <section class="control-group">
+          <label class="section-label">Canvas Size</label>
+          <div class="button-group" id="size-group">
+            <button class="option-btn" data-value="16">16×16</button>
+            <button class="option-btn" data-value="32">32×32</button>
+            <button class="option-btn" data-value="64">64×64</button>
+            <button class="option-btn active" data-value="128">128×128</button>
+            <button class="option-btn" data-value="256">256×256</button>
+            <button class="option-btn" data-value="512">512×512</button>
+            <button class="option-btn" data-value="1024">1024×1024</button>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <label class="section-label">Palette Size</label>
+          <div class="button-group" id="palette-size-group">
+            <button class="option-btn" data-value="4">4</button>
+            <button class="option-btn" data-value="8">8</button>
+            <button class="option-btn active" data-value="16">16</button>
+            <button class="option-btn" data-value="32">32</button>
+            <button class="option-btn" data-value="64">64</button>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <label class="section-label">Style Preset</label>
+          <div class="button-group" id="style-group">
+            <button class="option-btn active" data-value="none">None</button>
+            <button class="option-btn" data-value="gameboy">Game Boy</button>
+            <button class="option-btn" data-value="nes">NES</button>
+            <button class="option-btn" data-value="cga">CGA</button>
+          </div>
+        </section>
+
+        <section class="control-group" id="tool-section" style="display:none">
+          <label class="section-label">Tool</label>
+          <div class="button-group" id="tool-group">
+            <button class="option-btn active" data-value="pencil">Pencil</button>
+            <button class="option-btn" data-value="eraser">Eraser</button>
+            <button class="option-btn" data-value="fill">Fill</button>
+            <button class="option-btn" data-value="fill-erase">Fill Erase</button>
+            <button class="option-btn" data-value="eyedropper">Eyedropper</button>
+            <button class="option-btn" data-value="select">Select</button>
+          </div>
+          <label class="section-label" style="margin-top:8px">Brush Size</label>
+          <div id="brush-size-control">
+            <input type="range" id="brush-slider" min="1" max="64" value="1" />
+            <input type="number" id="brush-number" min="1" max="64" value="1" />
+          </div>
+          <div class="button-group" style="margin-top:6px">
+            <button class="option-btn" id="grid-toggle-btn">Grid: Off</button>
+            <button class="option-btn" id="frames-toggle-btn">Frames: On</button>
+            <button class="option-btn" id="resize-canvas-btn">Resize</button>
+          </div>
+        </section>
+
+        <section class="control-group" id="palette-display-section" style="display:none">
+          <label class="section-label">Palette</label>
+          <div id="palette-swatches"></div>
+          <div id="palette-actions">
+            <div id="color-picker-row">
+              <input type="color" id="color-picker-input" value="#ff0000" title="Open color picker" />
+              <input type="text" id="hex-input" value="#ff0000" maxlength="7" placeholder="#rrggbb" spellcheck="false" />
+              <button id="add-color-btn">Add</button>
+            </div>
+            <div id="swatch-action-row">
+              <button id="update-color-btn">Update</button>
+              <button id="replace-color-btn">Replace</button>
+              <button id="delete-color-btn">Delete</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="control-group" id="export-section" style="display:none">
+          <label class="section-label">Export</label>
+          <span class="export-sub-label">Current Frame</span>
+          <button id="export-native-btn">PNG (native)</button>
+          <button id="export-preview-btn">PNG (8× preview)</button>
+          <span class="export-sub-label">All Frames</span>
+          <button id="export-sheet-btn">Sprite Sheet PNG</button>
+          <button id="export-zip-btn">Individual PNGs (ZIP)</button>
+          <button id="export-gif-btn">Animated GIF</button>
+        </section>
+
+        <section class="control-group">
+          <label class="section-label">Project</label>
+          <button id="save-project-btn">Save Project</button>
+          <input type="file" id="load-project-input" accept=".pixelsprite" style="display:none" />
+          <button id="load-project-btn">Load Project</button>
+        </section>
+
+      </aside>
+
+      <!-- RIGHT: Canvas column -->
+      <div id="canvas-column">
+        <main id="canvas-area">
+          <div id="drop-hint">Upload an image and press Convert to begin.</div>
+          <div id="pixel-grid-wrapper" style="display:none">
+            <canvas id="pixel-canvas"></canvas>
+            <canvas id="cursor-canvas"></canvas>
+          </div>
+          <div id="zoom-control" style="display:none">
+            <span id="zoom-label">100%</span>
+            <input type="range" id="zoom-slider" min="50" max="500" step="10" value="100" />
+          </div>
+        </main>
+        <div id="frame-strip" style="display:none">
+          <div id="frame-controls">
+            <button id="play-btn" title="Play/Pause">▶</button>
+            <div id="fps-control">
+              <input type="number" id="fps-input" value="8" min="1" max="30" title="FPS" />
+              <span id="fps-label">FPS</span>
+            </div>
+            <button id="loop-btn" title="Toggle loop" class="option-btn active">Loop</button>
+<div id="frame-edit-controls">
+              <button id="add-frame-btn" title="Add frame">+</button>
+              <button id="duplicate-frame-btn" title="Duplicate frame">Dup</button>
+              <button id="delete-frame-btn" title="Delete frame">Del</button>
+            </div>
+          </div>
+          <div id="frame-list"></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Replace Color modal -->
+  <div id="replace-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <h2 class="modal-title">Replace Color</h2>
+      <p class="modal-desc">Pick the color to replace <span id="replace-from-swatch" class="replace-swatch"></span> with:</p>
+      <div id="replace-target-swatches"></div>
+      <div class="modal-actions">
+        <button id="replace-cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frame Fit modal -->
+  <div id="frame-fit-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <h2 class="modal-title">Dimension Mismatch</h2>
+      <p class="modal-desc" id="frame-fit-desc"></p>
+      <div class="modal-field">
+        <label class="modal-label">Fit Mode</label>
+        <div class="button-group" id="frame-fit-group">
+          <button class="option-btn" data-value="stretch">Stretch</button>
+          <button class="option-btn active" data-value="fit">Fit</button>
+          <button class="option-btn" data-value="crop">Crop</button>
+        </div>
+      </div>
+      <div class="modal-field" id="frame-fit-anchor-field" style="display:none">
+        <label class="modal-label">Crop Anchor</label>
+        <div id="frame-fit-anchor-grid">
+          <button class="anchor-btn" data-anchor="tl"></button>
+          <button class="anchor-btn" data-anchor="tc"></button>
+          <button class="anchor-btn" data-anchor="tr"></button>
+          <button class="anchor-btn" data-anchor="ml"></button>
+          <button class="anchor-btn active" data-anchor="mc"></button>
+          <button class="anchor-btn" data-anchor="mr"></button>
+          <button class="anchor-btn" data-anchor="bl"></button>
+          <button class="anchor-btn" data-anchor="bc"></button>
+          <button class="anchor-btn" data-anchor="br"></button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="frame-fit-apply-btn">Add Frame</button>
+        <button id="frame-fit-cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resize Canvas modal -->
+  <div id="resize-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <h2 class="modal-title">Resize Canvas</h2>
+      <div class="modal-field">
+        <label class="modal-label">Width (px)</label>
+        <input type="number" id="rs-width" class="modal-input" min="1" max="1024" />
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">Height (px)</label>
+        <input type="number" id="rs-height" class="modal-input" min="1" max="1024" />
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">Anchor</label>
+        <div id="anchor-grid">
+          <button class="anchor-btn" data-anchor="tl"></button>
+          <button class="anchor-btn" data-anchor="tc"></button>
+          <button class="anchor-btn" data-anchor="tr"></button>
+          <button class="anchor-btn" data-anchor="ml"></button>
+          <button class="anchor-btn active" data-anchor="mc"></button>
+          <button class="anchor-btn" data-anchor="mr"></button>
+          <button class="anchor-btn" data-anchor="bl"></button>
+          <button class="anchor-btn" data-anchor="bc"></button>
+          <button class="anchor-btn" data-anchor="br"></button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="rs-apply-btn">Apply</button>
+        <button id="rs-cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selection context menu -->
+  <div id="selection-menu" style="display:none">
+    <button id="selection-stamp-btn">Stamp on This Frame</button>
+    <button id="selection-cancel-btn">Cancel</button>
+  </div>
+
+  <!-- New Blank Canvas modal -->
+  <div id="new-canvas-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <h2 class="modal-title">New Blank Canvas</h2>
+      <div class="modal-field">
+        <label class="modal-label">Width (px)</label>
+        <input type="number" id="nc-width" class="modal-input" value="32" min="1" max="1024" />
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">Height (px)</label>
+        <input type="number" id="nc-height" class="modal-input" value="32" min="1" max="1024" />
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">Palette Size</label>
+        <div class="button-group" id="nc-palette-group">
+          <button class="option-btn" data-value="4">4</button>
+          <button class="option-btn" data-value="8">8</button>
+          <button class="option-btn active" data-value="16">16</button>
+          <button class="option-btn" data-value="32">32</button>
+          <button class="option-btn" data-value="64">64</button>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">Background</label>
+        <div class="button-group" id="nc-bg-group">
+          <button class="option-btn active" data-value="transparent">Transparent</button>
+          <button class="option-btn" data-value="white">White</button>
+          <button class="option-btn" data-value="black">Black</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="nc-create-btn">Create</button>
+        <button id="nc-cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
