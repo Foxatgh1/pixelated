@@ -2034,6 +2034,130 @@ deleteFrameBtn.addEventListener('click', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// MODE SWITCHER
+// ─────────────────────────────────────────────────────────────────────────────
+
+const modeSpriteBtn = document.getElementById('mode-sprite-btn');
+const modeMapBtn    = document.getElementById('mode-map-btn');
+const spriteEditorEl = document.getElementById('main');
+const mapEditorEl    = document.getElementById('map-editor');
+
+// Elements that only make sense in sprite mode
+const spriteHeaderEls = [
+  document.getElementById('project-name-tag'),
+  document.getElementById('header-actions'),
+];
+
+let currentMode = 'sprite';
+
+function switchMode(mode) {
+  currentMode = mode;
+  const isSprite = mode === 'sprite';
+
+  modeSpriteBtn.classList.toggle('active', isSprite);
+  modeMapBtn.classList.toggle('active', !isSprite);
+
+  spriteEditorEl.style.display = isSprite ? '' : 'none';
+  mapEditorEl.style.display    = isSprite ? 'none' : '';
+
+  // Undo/redo only applies to sprite editor for now
+  spriteHeaderEls.forEach(el => { if (el) el.style.display = isSprite ? '' : 'none'; });
+
+  if (!isSprite) renderMapEditor();
+}
+
+modeSpriteBtn.addEventListener('click', () => switchMode('sprite'));
+modeMapBtn.addEventListener('click',    () => switchMode('map'));
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MAP EDITOR — State & Rendering (Stage 1 skeleton)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const mapState = {
+  layers: [],        // [{ id, name, visible, objects: [] }]
+  activeLayer: 0,
+  selectedObject: null, // { layerIndex, objectIndex }
+};
+
+let mapLayerCounter = 0;
+
+function createLayer(name) {
+  return { id: ++mapLayerCounter, name: name || `Layer ${mapLayerCounter}`, visible: true, objects: [] };
+}
+
+// Ensure at least one layer exists
+function ensureMapLayer() {
+  if (mapState.layers.length === 0) {
+    mapState.layers.push(createLayer('Background'));
+    mapState.activeLayer = 0;
+  }
+}
+
+function renderLayerList() {
+  const list = document.getElementById('layer-list');
+  list.innerHTML = '';
+  // Render in reverse so top layer appears at top of list
+  [...mapState.layers].reverse().forEach((layer, revIdx) => {
+    const realIdx = mapState.layers.length - 1 - revIdx;
+    const row = document.createElement('div');
+    row.className = 'layer-row' + (realIdx === mapState.activeLayer ? ' active' : '');
+    row.innerHTML = `
+      <button class="layer-vis-btn" title="Toggle visibility">${layer.visible ? '👁' : '🚫'}</button>
+      <span class="layer-name">${layer.name}</span>
+      <button class="layer-del-btn" title="Delete layer">✕</button>
+    `;
+    row.addEventListener('click', e => {
+      if (e.target.classList.contains('layer-vis-btn')) {
+        layer.visible = !layer.visible;
+        renderLayerList();
+        drawMapCanvas();
+        return;
+      }
+      if (e.target.classList.contains('layer-del-btn')) {
+        if (mapState.layers.length <= 1) return;
+        mapState.layers.splice(realIdx, 1);
+        mapState.activeLayer = Math.min(mapState.activeLayer, mapState.layers.length - 1);
+        renderLayerList();
+        drawMapCanvas();
+        return;
+      }
+      mapState.activeLayer = realIdx;
+      renderLayerList();
+    });
+    list.appendChild(row);
+  });
+}
+
+document.getElementById('add-layer-btn').addEventListener('click', () => {
+  mapState.layers.push(createLayer());
+  mapState.activeLayer = mapState.layers.length - 1;
+  renderLayerList();
+  drawMapCanvas();
+});
+
+function drawMapCanvas() {
+  // Placeholder — will be filled in Stage 2
+  const canvas = document.getElementById('map-canvas');
+  const ctx = canvas.getContext('2d');
+  if (canvas.width === 0) { canvas.width = 800; canvas.height = 600; }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Draw checkerboard background
+  const sz = 16;
+  for (let y = 0; y < canvas.height; y += sz) {
+    for (let x = 0; x < canvas.width; x += sz) {
+      ctx.fillStyle = ((x / sz + y / sz) % 2 === 0) ? '#1a1a2e' : '#16213e';
+      ctx.fillRect(x, y, sz, sz);
+    }
+  }
+}
+
+function renderMapEditor() {
+  ensureMapLayer();
+  renderLayerList();
+  drawMapCanvas();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // INIT — restore last session from localStorage
 // ─────────────────────────────────────────────────────────────────────────────
 autoLoad();

@@ -85,6 +85,36 @@ header {
   margin-left: auto;
 }
 
+#mode-toggle {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+#mode-toggle button {
+  background: var(--btn-bg);
+  color: var(--text-dim);
+  border: none;
+  border-radius: 0;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  font-size: 7px !important;
+}
+
+#mode-toggle button:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+#mode-toggle button.active {
+  background: var(--accent);
+  color: #fff;
+}
+
 #header-actions {
   display: flex;
   gap: 6px;
@@ -111,7 +141,8 @@ header {
   cursor: not-allowed;
 }
 
-#main {
+#main,
+#map-editor {
   display: flex;
   flex: 1;
   overflow: hidden;
@@ -1030,5 +1061,111 @@ header {
   pointer-events: none;
   image-rendering: pixelated;
   cursor: none;
+}
+
+/* ── Map Editor ──────────────────────────────────────────────────────────── */
+
+#map-editor {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+#map-controls {
+  width: 220px;
+  min-width: 220px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+
+#map-canvas-area {
+  flex: 1;
+  overflow: auto;
+  background: var(--bg);
+  position: relative;
+  cursor: default;
+}
+
+#map-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Layer list */
+#layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.layer-row:hover {
+  background: var(--btn-bg);
+}
+
+.layer-row.active {
+  background: var(--btn-bg);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.layer-vis-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 10px !important;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.layer-vis-btn:hover {
+  color: var(--text);
+}
+
+.layer-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+}
+
+.layer-del-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 10px !important;
+  padding: 0 2px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.12s, color 0.12s;
+}
+
+.layer-row:hover .layer-del-btn {
+  opacity: 1;
+}
+
+.layer-del-btn:hover {
+  color: var(--accent);
 }
 

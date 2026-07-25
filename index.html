@@ -18,6 +18,10 @@
     <header>
       <img src="assets/pixelatedlogo.png" alt="Pixelated" id="header-logo" />
       <span id="project-name-tag" style="display:none"></span>
+      <div id="mode-toggle">
+        <button id="mode-sprite-btn" class="active">Sprite Editor</button>
+        <button id="mode-map-btn">Map Editor</button>
+      </div>
       <div id="header-actions">
         <button id="undo-btn" disabled>↩ Undo</button>
         <button id="redo-btn" disabled>↪ Redo</button>
@@ -167,6 +171,34 @@
 
     </div>
 
+  </div>
+
+  <!-- ── MAP EDITOR ── -->
+  <div id="map-editor" style="display:none">
+    <aside id="map-controls">
+      <section class="control-group">
+        <label class="section-label">Layers</label>
+        <div id="layer-list"></div>
+        <button id="add-layer-btn">+ Add Layer</button>
+      </section>
+      <section class="control-group">
+        <label class="section-label">Objects</label>
+        <button id="map-import-png-btn">Import PNG</button>
+        <input type="file" id="map-import-input" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none" />
+        <button id="map-send-to-sprite-btn" disabled>Send to Pixelated</button>
+        <button id="map-delete-object-btn" disabled>Delete Object</button>
+      </section>
+      <section class="control-group">
+        <label class="section-label">Export</label>
+        <button id="map-export-png-btn">Export PNG</button>
+        <button id="map-save-btn">Save Map</button>
+        <input type="file" id="map-load-input" accept=".pixelmap" style="display:none" />
+        <button id="map-load-btn">Load Map</button>
+      </section>
+    </aside>
+    <div id="map-canvas-area">
+      <canvas id="map-canvas"></canvas>
+    </div>
   </div>
 
   <!-- Replace Color modal -->
